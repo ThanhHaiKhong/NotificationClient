@@ -1,40 +1,37 @@
-// swift-tools-version: 6.0
-// The swift-tools-version declares the minimum version of Swift required to build this package.
-
+// swift-tools-version: 6.2
 import PackageDescription
 
 let package = Package(
     name: "NotificationClient",
     platforms: [
-        .iOS(.v15)
+        .iOS(.v17)
     ],
     products: [
         .singleTargetLibrary("NotificationClient"),
         .singleTargetLibrary("NotificationClientLive"),
-        .singleTargetLibrary("NotificationClientUI"),
     ],
     dependencies: [
-        .package(url: "https://github.com/pointfreeco/swift-composable-architecture.git", branch: "main"),
-		.package(url: "https://github.com/ThanhHaiKhong/NetworkClient.git", branch: "master"),
+        .package(
+            url: "https://github.com/pointfreeco/swift-composable-architecture.git",
+            from: "1.25.5"
+        )
     ],
     targets: [
         .target(
             name: "NotificationClient",
             dependencies: [
-                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
-				.product(name: "NetworkClient", package: "NetworkClient"),
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture")
             ]
         ),
         .target(
             name: "NotificationClientLive",
             dependencies: [
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
-				.product(name: "NetworkClientLive", package: "NetworkClient"),
                 "NotificationClient",
             ]
         ),
-        .target(
-            name: "NotificationClientUI",
+        .testTarget(
+            name: "NotificationClientTests",
             dependencies: [
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 "NotificationClient",

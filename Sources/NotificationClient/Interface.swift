@@ -1,19 +1,24 @@
-// The Swift Programming Language
-// https://docs.swift.org/swift-book
-
-import DependenciesMacros
-import UserNotifications
+import ComposableArchitecture
 
 @DependencyClient
 public struct NotificationClient: Sendable {
-    public var requestAuthorization: @Sendable (_ options: UNAuthorizationOptions) async throws -> Bool
-	public var register: @Sendable (_ configuration: NotificationClient.RegisterConfiguration) async throws -> Void
-	public var deregister: @Sendable (_ configuration: NotificationClient.RegisterConfiguration) async throws -> Void
-	public var deliveredNotifications: @Sendable (_ configuration: NotificationClient.NotifiesConfiguration) async throws -> [NotificationClient.Notification]
-	public var deliveredTopics: @Sendable (_ configuration: NotificationClient.TopicsConfiguration) async throws -> [NotificationClient.Topic]
-	public var markAsRead: @Sendable (_ configuration: NotificationClient.ReadConfiguration) async throws -> [NotificationClient.Notification]
-	public var removeDeliveredNotifications: @Sendable (_ configuration: NotificationClient.DeleteConfiguration) async throws -> Void
-	public var notificationSettings: @Sendable (_ configuration: NotificationClient.SettingsConfiguration) async throws -> NotificationClient.SettingsResponse
-	public var setNotificationSettings: @Sendable (_ configuration: NotificationClient.SettingsConfiguration) async throws -> Void
-	public var unreadNotifications: @Sendable (_ configuration: NotificationClient.UnreadConfiguration) async throws -> NotificationClient.UnreadResponse
+    public var authorization: @Sendable () async -> Authorization = { .notDetermined }
+    public var requestAuthorization: @Sendable (_ options: AuthorizationOptions) async throws -> Bool
+    public var openSettings: @Sendable () async -> Bool = { false }
+    public var pending: @Sendable () async -> [Request] = { [] }
+    public var add: @Sendable (_ request: Request) async throws -> Void
+    public var removePending: @Sendable (_ identifiers: [Identifier]) async -> Void
+}
+
+extension NotificationClient {
+    public func replacePending(
+        _ kind: Identifier.Kind,
+        with requests: [Request]
+    ) async throws {
+        let stale = await pending().map(\.identifier).filter { $0.kind == kind }
+        await removePending(stale)
+        for request in requests {
+            try await add(request)
+        }
+    }
 }
